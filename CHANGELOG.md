@@ -11,6 +11,7 @@ Every version can be downloaded from [Releases](../../releases).
 - 遊戲時數分頁新增「回到上一款」：按「換一款」之後可以回到被換掉的遊戲（並取消它的「偵測不到」標記），最多可以往回 50 款
 - 新的「使用紀錄」分頁：列出用過的遊戲、上次使用時間、次數和累計時間，可以搜尋和排序；雙擊（或按「用這款」）就能換成那款，也能按「清除紀錄」
 - 使用紀錄存在 state.json（最多 1,000 款），舊版的存檔照樣可以讀取
+- 修正：螢幕縮放 125% 以上時視窗可以縮到比內容還小，搜尋列等控制項會被擠掉；現在最小視窗大小會跟著縮放，搜尋框也可以縮小，太窄時「範圍」和「隨機挑」會換到下一行
 
 **Search, previous game and history**
 - Smarter game search: ignores case, accents and punctuation ("counter strike" finds "Counter-Strike"), doesn't care about word order, also matches exe names and game IDs, and tolerates small typos; results are ranked by how well they match
@@ -18,6 +19,7 @@ Every version can be downloaded from [Releases](../../releases).
 - New "Previous game" button on the Game hours tab: after "Switch game" you can go back to the replaced game (its "not detected" mark is removed too), up to 50 steps back
 - New History tab: lists the games you've used with last used time, times used and total time, with search and sorting; double-click (or "Use this game") to switch to one, or "Clear history"
 - History is stored in state.json (up to 1,000 games); older save files still load
+- Fix: at 125%+ display scaling the window could be shrunk smaller than its content, squeezing the search row and other controls out; the minimum window size now scales too, the search box can shrink, and *Show* / *Pick random* move to a second row when the window is narrow
 
 ## v1.6
 
