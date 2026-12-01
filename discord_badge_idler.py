@@ -2251,19 +2251,27 @@ class GamePicker(_TkFrame):
 
         row = ttk.Frame(self)
         row.pack(fill="x")
-        app.translate(ttk.Label(row), "search_label").pack(side="left")
-        self.entry = ttk.Entry(row, textvariable=self.search_var)
+        row.columnconfigure(0, weight=1)
+        search_box = ttk.Frame(row)                       # 搜尋標籤＋搜尋框＋✕
+        search_box.grid(row=0, column=0, sticky="ew")
+        filter_box = ttk.Frame(row)                       # 範圍＋隨機挑
+        filter_box.grid(row=0, column=1, sticky="e")
+        self._row, self._search_box, self._filter_box, self._narrow = row, search_box, filter_box, False
+        row.bind("<Configure>", self._relayout_row)
+        app.translate(ttk.Label(search_box), "search_label").pack(side="left")
+        self.entry = ttk.Entry(search_box, textvariable=self.search_var, width=10)    # 寬度可以縮小，放大時會自己撐開
         self.entry.pack(side="left", fill="x", expand=True, padx=(6, 4))
-        ttk.Button(row, text="\u2715", width=3, style="Small.TButton",
+        ttk.Button(search_box, text="\u2715", width=3, style="Small.TButton",
                    command=self._clear_search).pack(side="left", padx=(0, 12))
         self.entry.bind("<Return>", self._on_enter)
         self.entry.bind("<Escape>", lambda event: self._clear_search())
         self.entry.bind("<Down>", self._focus_list)
-        app.translate(ttk.Label(row), "filter_label").pack(side="left", padx=(0, 6))
-        self.cmb_filter = ttk.Combobox(row, state="readonly", width=12)
+        app.translate(ttk.Label(filter_box), "filter_label").pack(side="left", padx=(0, 6))
+        self.cmb_filter = ttk.Combobox(filter_box, state="readonly", width=12)
         self.cmb_filter.pack(side="left", padx=(0, 8))
         self.cmb_filter.bind("<<ComboboxSelected>>", self._on_filter_changed)
-        app.translate(ttk.Button(row, command=self.pick_random, style="Small.TButton"), "random_pick").pack(side="left")
+        app.translate(ttk.Button(filter_box, command=self.pick_random, style="Small.TButton"),
+                      "random_pick").pack(side="left")
 
         self.hint = ttk.Label(self, text=t("list_loading"), style="Muted.TLabel")
         self.hint.pack(side="bottom", anchor="w", pady=(6, 0))
@@ -2327,6 +2335,18 @@ class GamePicker(_TkFrame):
         if mode == "new":
             return game.id in self.app.state.new_games
         return True
+
+    def _relayout_row(self, event=None) -> None:
+        """視窗太窄時，把「範圍」和「隨機挑」移到搜尋框下面一行，才不會被擠到看不見。"""
+        need = self._search_box.winfo_reqwidth() + self._filter_box.winfo_reqwidth() + 8
+        narrow = self._row.winfo_width() < need
+        if narrow == self._narrow:
+            return
+        self._narrow = narrow
+        if narrow:
+            self._filter_box.grid_configure(row=1, column=0, sticky="w", pady=(6, 0))
+        else:
+            self._filter_box.grid_configure(row=0, column=1, sticky="e", pady=0)
 
     def _schedule_refresh(self) -> None:
         """打字時稍等一下才重新搜尋（連續打字不會每個字都重畫清單）。"""
@@ -2740,7 +2760,7 @@ class App:
         self.wrap = int(800 * factor)            # 說明文字的換行寬度
         self.ui_scale = factor
         root.geometry(f"{width}x{height}")
-        root.minsize(min(780, width), min(640, height))
+        root.minsize(min(int(780 * factor), width), min(int(640 * factor), height))
         self._setup_fonts()
         self._setup_theme()
         self._make_icons()
@@ -2947,8 +2967,8 @@ class App:
         row.pack(fill="x")
         self.translate(ttk.Label(row), "history_search").pack(side="left")
         self.var_history_search = tk.StringVar()
-        ttk.Entry(row, textvariable=self.var_history_search).pack(side="left", fill="x", expand=True,
-                                                                  padx=(6, 12))
+        ttk.Entry(row, textvariable=self.var_history_search, width=10).pack(side="left", fill="x", expand=True,
+                                                                           padx=(6, 12))
         self.var_history_search.trace_add("write", lambda *args: self._refresh_history())
         self.translate(ttk.Label(row), "history_sort").pack(side="left", padx=(0, 6))
         self.cmb_history_sort = ttk.Combobox(row, state="readonly", width=14, values=self._history_sort_labels())
